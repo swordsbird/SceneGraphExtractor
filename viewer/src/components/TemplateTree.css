@@ -1,0 +1,42 @@
+.tree-visualization {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: #1a1a1a;
+  border-radius: 8px;
+}
+
+.tree-visualization svg {
+  display: block;
+  cursor: grab;
+}
+
+.tree-visualization svg:active {
+  cursor: grabbing;
+}
+
+.node {
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.node:hover circle {
+  r: 8;
+  stroke-width: 3;
+}
+
+.node:hover text {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.link {
+  opacity: 0.6;
+  transition: all 0.3s;
+}
+
+.node:hover ~ .link {
+  opacity: 1;
+  stroke-width: 3;
+}
+

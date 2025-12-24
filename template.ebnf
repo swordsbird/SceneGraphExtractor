@@ -1,0 +1,113 @@
+(* ===== Top Level ===== *)
+
+Layout        ::= [ Theme ] Root ;
+
+Theme         ::= "theme" "=" ThemeObject ;
+
+Root          ::= "root" "=" Node ;
+
+ThemeObject   ::= [ Colors ] [ Style ];
+
+Colors        ::= "colors" "=" { ColorName "=" ColorValue } ;
+ColorName     ::= String ;
+ColorValue    ::= String ;
+
+Style         ::= String; // Style keywords
+
+(* ===== Node ===== *)
+
+Node          ::= GroupNode | Text | Image | Chart ;
+Nodes         ::= { Node } ;
+
+(* ===== GroupNode (Non-leaf Node) ===== *)
+
+GroupNode     ::= 
+    "id" "=" String,
+    "type" "=" "GROUP",
+    "layout" "=" LayoutType,
+    "alignment" "=" Alignment,
+    "width" "=" Number,
+    "height" "=" Number,
+    "children" "=" Nodes,
+    LayoutAttrs ;
+
+LayoutType    ::= "FLOW" | "NON_FLOW" ;
+
+LayoutAttrs   ::= FlowLayoutAttrs | NonFlowLayoutAttrs ;
+
+(* ===== Flow Layout (Linear Layout) ===== *)
+
+FlowLayoutAttrs ::=
+    "direction" "=" ("ROW" | "COLUMN" | "GRID" | "CIRCULAR" | "IRREGULAR"),
+    [ "spacing" "=" Number ],
+    [ "padding" "=" Padding ] ;
+
+(* ===== Non-Flow Layout (Z-layer Layout) ===== *)
+
+NonFlowLayoutAttrs ::=
+    [ "padding" "=" Padding ],
+    [ "overlapConstraints" "=" OverlapConstraints ],
+    [ "positionalConstraints" "=" PositionalConstraints ] ;
+
+(* ===== Constraints ===== *)
+
+OverlapConstraints ::= { OverlapConstraint } ;
+
+OverlapConstraint ::= 
+    "sourceId" "=" String,
+    "targetId" "=" String,
+    "type" "=" ("FULLY_OVERLAP" | "NON_OVERLAP" | "PARTIALLY_OVERLAP"),
+    [ "minDistance" "=" Number ],
+    [ "overlapPercentage" "=" Number ] ;
+
+PositionalConstraints ::= { PositionalConstraint } ;
+
+PositionalConstraint ::= 
+    "sourceId" "=" String,
+    "targetId" "=" String,
+    "position" "=" PositionAlign ;
+
+(* ===== Chart ===== *)
+
+Chart ::= 
+    "id" "=" String,
+    "type" "=" "CHART",
+    "width" "=" Number,
+    "height" "=" Number ;
+
+(* ===== Text ===== *)
+
+Text ::= 
+    "id" "=" String,
+    "type" "=" "TEXT",
+    "content" "=" String,
+    "role" "=" TextRole,
+    [ "color" "=" String ],
+    [ "maxLines" "=" Number ] ;
+
+TextRole ::= 
+    "TITLE" | "DESCRIPTION" | "CAPTION" ;
+
+(* ===== Image ===== *)
+
+Image ::= 
+    "id" "=" String,
+    "type" "=" "IMAGE",
+    "src" "=" String,
+    [ "width" "=" Number ],
+    [ "height" "=" Number ],
+    [ "fit" "=" ("COVER" | "CONTAIN" | "FILL") ],
+    [ "radius" "=" Number ] ;
+
+(* ===== Padding ===== *)
+
+Padding ::= Number
+         | ( "top" "=" Number,
+             "right" "=" Number,
+             "bottom" "=" Number,
+             "left" "=" Number ) ;
+
+(* ===== Alignment ===== *)
+
+Alignment ::= 
+    "START" | "CENTER" | "END" | "LEFT" | "RIGHT" ;

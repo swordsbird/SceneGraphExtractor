@@ -1,0 +1,397 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "InfographicLayout",
+  "type": "object",
+  "properties": {
+    "theme": {
+      "type": "object",
+      "properties": {
+        "colors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "A map of color names to color values"
+        },
+        "typography": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "font": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "weight": {
+                "type": "string"
+              }
+            },
+            "required": ["font", "size"]
+          },
+          "description": "A map of typography names to typography styles"
+        }
+      },
+      "required": ["colors", "typography"]
+    },
+    "root": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["GROUP", "STACK", "TEXT", "IMAGE", "CHART", "SHAPE"]
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["ROW", "COLUMN"]
+        },
+        "alignment": {
+          "type": "object",
+          "properties": {
+            "main": {
+              "type": "string",
+              "enum": ["START", "CENTER", "END"]
+            },
+            "cross": {
+              "type": "string",
+              "enum": ["START", "CENTER", "END", "STRETCH"]
+            }
+          },
+          "required": ["main", "cross"]
+        },
+        "spacing": {
+          "type": "number"
+        },
+        "padding": {
+          "type": "object",
+          "properties": {
+            "top": {
+              "type": "number"
+            },
+            "right": {
+              "type": "number"
+            },
+            "bottom": {
+              "type": "number"
+            },
+            "left": {
+              "type": "number"
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/node"
+          }
+        }
+      },
+      "required": ["id", "type", "children"]
+    }
+  },
+  "definitions": {
+    "node": {
+      "oneOf": [
+        { "$ref": "#/definitions/group" },
+        { "$ref": "#/definitions/stack" },
+        { "$ref": "#/definitions/text" },
+        { "$ref": "#/definitions/image" },
+        { "$ref": "#/definitions/chart" },
+        { "$ref": "#/definitions/shape" }
+      ]
+    },
+    "group": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["GROUP"]
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["ROW", "COLUMN"]
+        },
+        "alignment": {
+          "type": "object",
+          "properties": {
+            "main": {
+              "type": "string",
+              "enum": ["START", "CENTER", "END"]
+            },
+            "cross": {
+              "type": "string",
+              "enum": ["START", "CENTER", "END", "STRETCH"]
+            }
+          },
+          "required": ["main", "cross"]
+        },
+        "spacing": {
+          "type": "number"
+        },
+        "padding": {
+          "type": "object",
+          "properties": {
+            "top": {
+              "type": "number"
+            },
+            "right": {
+              "type": "number"
+            },
+            "bottom": {
+              "type": "number"
+            },
+            "left": {
+              "type": "number"
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/node"
+          }
+        }
+      },
+      "required": ["type", "children"]
+    },
+    "stack": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["STACK"]
+        },
+        "alignment": {
+          "type": "string",
+          "enum": [
+            "TOP_LEFT", "TOP_CENTER", "TOP_RIGHT",
+            "CENTER_LEFT", "CENTER", "CENTER_RIGHT",
+            "BOTTOM_LEFT", "BOTTOM_CENTER", "BOTTOM_RIGHT"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/node"
+          }
+        },
+        "overlapConstraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/overlapConstraint"
+          }
+        },
+        "alignmentConstraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/alignmentConstraint"
+          }
+        },
+        "positionalConstraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/positionalConstraint"
+          }
+        }
+      },
+      "required": ["type", "children"]
+    },
+    "overlapConstraint": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["FULLY_INSIDE", "NON_OVERLAP", "PARTIALLY_OVERLAP"]
+        },
+        "minDistance": {
+          "type": "number"
+        },
+        "overlapPercentage": {
+          "type": "number"
+        }
+      },
+      "required": ["sourceId", "targetId", "type"]
+    },
+    "alignmentConstraint": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["TOP", "BOTTOM", "LEFT", "RIGHT"]
+        }
+      },
+      "required": ["sourceId", "targetId", "type"]
+    },
+    "positionalConstraint": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "TOP_LEFT", "TOP_CENTER", "TOP_RIGHT",
+            "CENTER_LEFT", "CENTER", "CENTER_RIGHT",
+            "BOTTOM_LEFT", "BOTTOM_CENTER", "BOTTOM_RIGHT"
+          ]
+        }
+      },
+      "required": ["sourceId", "targetId", "position"]
+    },
+    "text": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["TEXT"]
+        },
+        "content": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["TITLE_PRIMARY", "TITLE_NUMBER", "TITLE_CONTEXT", "SUBTITLE", "CAPTION"]
+        },
+        "color": {
+          "type": "string"
+        },
+        "maxLines": {
+          "type": "number"
+        }
+      },
+      "required": ["type", "content", "role"]
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["IMAGE"]
+        },
+        "src": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "fit": {
+          "type": "string",
+          "enum": ["COVER", "CONTAIN", "FILL"]
+        },
+        "radius": {
+          "type": "number"
+        }
+      },
+      "required": ["type", "src"]
+    },
+    "chart": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["CHART"]
+        },
+        "id": {
+          "type": "string"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": ["type", "id", "width", "height"]
+    },
+    "shape": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["SHAPE"]
+        },
+        "id": {
+          "type": "string"
+        },
+        "shapeType": {
+          "type": "string",
+          "enum": ["RECT", "CIRCLE", "ELLIPSE", "LINE", "PATH", "POLYGON"]
+        },
+        "width": {
+          "oneOf": [
+            {"type": "number"},
+            {"type": "string", "enum": ["AUTO", "FILL"]},
+            {"type": "string", "pattern": "^\\d+%$"}
+          ]
+        },
+        "height": {
+          "oneOf": [
+            {"type": "number"},
+            {"type": "string", "enum": ["AUTO", "FILL"]},
+            {"type": "string", "pattern": "^\\d+%$"}
+          ]
+        },
+        "fill": {
+          "type": "string"
+        },
+        "stroke": {
+          "type": "string"
+        },
+        "strokeWidth": {
+          "type": "number"
+        },
+        "opacity": {
+          "type": "number"
+        },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean"]
+          }
+        }
+      },
+      "required": ["type", "id", "shapeType"]
+    },
+    "padding": {
+      "type": "object",
+      "properties": {
+        "top": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "required": ["theme", "root"]
+}
