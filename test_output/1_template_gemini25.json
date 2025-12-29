@@ -1,0 +1,69 @@
+{
+  "theme": {
+    "colors": {
+      "primary": "#4A82BC",
+      "secondary": "#E75B5B",
+      "accent": "#F7A73F",
+      "background": "#E8E4E7",
+      "text": "#333333"
+    },
+    "style": "data visualization, clean, informative"
+  },
+  "root": {
+    "id": "root",
+    "type": "GROUP",
+    "layout": "FLOW",
+    "alignment": "CENTER",
+    "x": 0,
+    "y": 0,
+    "width": 850,
+    "height": 650,
+    "direction": "COLUMN",
+    "spacing": 20,
+    "children": [
+      {
+        "id": "chart_legend",
+        "type": "TEXT",
+        "content": "Entity Germany Denmark United Kingdom Norway Iceland Sweden",
+        "role": "CAPTION",
+        "alignment": "START",
+        "x": 100,
+        "y": 100,
+        "width": 650,
+        "height": 60
+      },
+      {
+        "id": "chart_main",
+        "type": "CHART",
+        "x": 100,
+        "y": 180,
+        "width": 650,
+        "height": 300
+      },
+      {
+        "id": "text_title",
+        "type": "TEXT",
+        "content": "Child Survival Rates Vary Across Countries",
+        "role": "TITLE",
+        "alignment": "CENTER",
+        "x": 100,
+        "y": 500,
+        "width": 650,
+        "height": 40,
+        "color": "#333333"
+      },
+      {
+        "id": "text_description",
+        "type": "TEXT",
+        "content": "Average number of children surviving past 5 years of age per woman by country.",
+        "role": "DESCRIPTION",
+        "alignment": "CENTER",
+        "x": 100,
+        "y": 550,
+        "width": 650,
+        "height": 50,
+        "color": "#333333"
+      }
+    ]
+  }
+}

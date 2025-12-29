@@ -1,0 +1,85 @@
+{
+  "theme": {
+    "colors": {
+      "primary": "#4e79a7",
+      "secondary": "#f28e2b",
+      "accent": "#edc948",
+      "background": "#f2ecee",
+      "text": "#333333"
+    },
+    "style": "modern informative"
+  },
+  "root": {
+    "id": "root",
+    "type": "GROUP",
+    "layout": "FLOW",
+    "alignment": "CENTER",
+    "x": 0,
+    "y": 0,
+    "width": 1000,
+    "height": 800,
+    "direction": "COLUMN",
+    "spacing": 40,
+    "padding": 20,
+    "children": [
+      {
+        "id": "text_entity_legend",
+        "type": "TEXT",
+        "content": "Legend for countries: Germany, Denmark, UK, Norway, Iceland, Sweden",
+        "role": "CAPTION",
+        "alignment": "CENTER",
+        "x": 200,
+        "y": 50,
+        "width": 600,
+        "height": 80
+      },
+      {
+        "id": "group_visual_assembly",
+        "type": "GROUP",
+        "layout": "NON_FLOW",
+        "positionalConstraints": "CENTER",
+        "x": 150,
+        "y": 170,
+        "width": 700,
+        "height": 450,
+        "children": [
+          {
+            "id": "chart_survival_gauge",
+            "type": "CHART",
+            "x": 150,
+            "y": 170,
+            "width": 700,
+            "height": 450
+          },
+          {
+            "id": "image_infant_illustration",
+            "type": "IMAGE",
+            "src": "infant_survival_icon.png",
+            "x": 440,
+            "y": 520,
+            "width": 120,
+            "height": 100
+          }
+        ],
+        "overlapConstraints": [
+          {
+            "sourceId": "image_infant_illustration",
+            "targetId": "chart_survival_gauge",
+            "type": "PARTIALLY_OVERLAP"
+          }
+        ]
+      },
+      {
+        "id": "text_main_title_block",
+        "type": "TEXT",
+        "content": "Child Survival Rates Vary Across Countries - Average survival rates past 5 years per woman by country.",
+        "role": "TITLE",
+        "alignment": "CENTER",
+        "x": 50,
+        "y": 660,
+        "width": 900,
+        "height": 100
+      }
+    ]
+  }
+}

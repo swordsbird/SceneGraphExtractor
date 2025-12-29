@@ -4,7 +4,7 @@
 """
 
 # LLM API配置
-LLM_API_KEY = 'your-api-key-here'
+LLM_API_KEY = 'sk-FYRIaGgsQSmXGAnB1b7673DcFdB24f8c9055D3Fb2bEaFc12'
 LLM_BASE_URL = 'https://aihubmix.com/v1'
 LLM_MODEL = 'deepseek-v3.2'
 

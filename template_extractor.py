@@ -11,10 +11,9 @@ Template Extraction System
 
 import json
 import base64
+import requests
 from typing import Dict, List, Optional, Tuple
 from pathlib import Path
-from google import genai
-from google.genai import types
 
 try:
     import sys
@@ -56,12 +55,6 @@ class TemplateExtractor:
         self.api_key = api_key or LLM_API_KEY
         self.base_url = base_url or LLM_BASE_URL or 'https://aihubmix.com/gemini'
         self.model = model or LLM_MODEL or 'gemini-3-flash-preview'
-        
-        # 初始化Google genai client
-        self.client = genai.Client(
-            api_key=self.api_key,
-            http_options={'base_url': self.base_url}
-        )
         
     def extract_template(self, image_path: str, verbose: bool = True) -> Optional[Dict]:
         """
@@ -632,50 +625,75 @@ Return JSON with corrections:
     
     def _query_mllm(self, prompt: str, image_base64: str) -> Optional[Dict]:
         """
-        查询MLLM API (使用Google genai包)
-        
+        查询MLLM API (使用OpenAI格式)
+
         Args:
             prompt: 文本提示
             image_base64: base64编码的图片
-            
+
         Returns:
             解析后的JSON响应
         """
         try:
-            # 构建multimodal内容
-            contents = [
-                types.Part(text="You are an expert in design analysis and template extraction. Always return valid JSON only, without markdown formatting or extra text."),
-                types.Part(text=prompt),
-                types.Part(inline_data=types.Blob(
-                    mime_type="image/jpeg",
-                    data=image_base64
-                ))
-            ]
-            
-            # 调用genai API，关闭思考模式
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    thinking_config=types.ThinkingConfig(thinking_budget=8192),
-                    temperature=0.2
-                )
+            headers = {
+                'Authorization': f'Bearer {self.api_key}',
+                'Content-Type': 'application/json'
+            }
+
+            data = {
+                'model': self.model,
+                'messages': [
+                    {
+                        'role': 'system',
+                        'content': 'You are an expert in design analysis and template extraction. Always return valid JSON only, without markdown formatting or extra text.'
+                    },
+                    {
+                        'role': 'user',
+                        'content': [
+                            {
+                                'type': 'text',
+                                'text': prompt
+                            },
+                            {
+                                'type': 'image_url',
+                                'image_url': {
+                                    'url': f'data:image/jpeg;base64,{image_base64}'
+                                }
+                            }
+                        ]
+                    }
+                ],
+                'temperature': 0.2
+            }
+
+            response = requests.post(
+                f'{self.base_url}/chat/completions',
+                headers=headers,
+                json=data,
+                timeout=600
             )
-            
-            content = response.text.strip()
-            
+            response.raise_for_status()
+
+            result = response.json()
+            content = result['choices'][0]['message']['content'].strip()
+
             # 清理可能的markdown代码块
             if content.startswith('```'):
                 lines = content.split('\n')
                 content = '\n'.join(lines[1:-1] if lines[-1].strip() == '```' else lines[1:])
                 content = content.replace('```json', '').replace('```', '').strip()
-            
+
             # 解析JSON
             return json.loads(content)
-            
+
         except json.JSONDecodeError as e:
             print(f"❌ MLLM响应不是有效的JSON: {e}")
             print(f"   Response: {content[:300] if 'content' in locals() else 'N/A'}")
+            return None
+        except requests.exceptions.RequestException as e:
+            print(f"❌ MLLM查询错误: {e}")
+            if hasattr(e, 'response') and e.response is not None:
+                print(f"   Response: {e.response.text[:300]}")
             return None
         except Exception as e:
             print(f"❌ MLLM查询错误: {e}")

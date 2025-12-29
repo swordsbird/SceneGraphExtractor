@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini 2.5 Template可视化</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .model-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 18px;
+        }
+
+        /* 树形结构样式 */
+        .tree {
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .tree-node {
+            margin-left: 20px;
+            border-left: 1px solid #ddd;
+            padding-left: 15px;
+            margin-top: 5px;
+        }
+
+        .tree-node.root {
+            margin-left: 0;
+            border-left: none;
+            padding-left: 0;
+        }
+
+        .node-header {
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .node-header:hover {
+            background: #f0f0f0;
+        }
+
+        .node-header.highlighted {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+        }
+
+        .node-type {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .node-type.GROUP { color: #f97316; }
+        .node-type.TEXT { color: #3b82f6; }
+        .node-type.CHART { color: #10b981; }
+        .node-type.IMAGE { color: #8b5cf6; }
+
+        .node-id {
+            color: #666;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+
+        .node-attrs {
+            color: #888;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+
+        .node-content {
+            color: #059669;
+            font-style: italic;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+
+        /* 可视化画布 */
+        #canvas {
+            border: 1px solid #ddd;
+            background: white;
+            cursor: crosshair;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 1000;
+            max-width: 300px;
+            line-height: 1.4;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        .canvas-controls {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .canvas-controls button {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .canvas-controls button:hover {
+            background: #f0f0f0;
+        }
+
+        .canvas-controls button.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        /* Theme展示 */
+        .theme-colors {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .color-item {
+            text-align: center;
+        }
+
+        .color-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            position: relative;
+        }
+
+        .color-label {
+            font-size: 10px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .color-value {
+            font-size: 9px;
+            color: #999;
+        }
+
+        .stats {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .stats-item {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .stats-item strong {
+            color: #333;
+        }
+
+        .comparison {
+            background: #eff6ff;
+            border: 1px solid #3b82f6;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .comparison-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #1e40af;
+            margin-bottom: 8px;
+        }
+
+        .comparison-item {
+            font-size: 12px;
+            color: #1e3a8a;
+            margin-bottom: 4px;
+            padding-left: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+            <div class="model-badge">Gemini-2.5-Flash-Nothink</div>
+
+            <h2>Theme & Stats</h2>
+            <div id="theme"></div>
+            <div id="stats" class="stats"></div>
+
+            <div class="comparison">
+                <div class="comparison-title">模型优势</div>
+                <div class="comparison-item">✓ 速度快：60秒内完成</div>
+                <div class="comparison-item">✓ 结构简洁：5个元素（最小化原则）</div>
+                <div class="comparison-item">✓ 颜色准确：提取真实配色</div>
+                <div class="comparison-item">✓ 无思考模式：直接输出</div>
+            </div>
+
+            <h2 style="margin-top: 30px;">Element Tree</h2>
+            <div id="tree" class="tree"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Visual Layout</h2>
+            <div class="canvas-controls">
+                <button id="fitBtn">适应画布</button>
+                <button id="showLabelsBtn" class="active">显示标签</button>
+                <button id="showBBoxBtn" class="active">显示边界</button>
+                <span style="font-size: 12px; color: #666; margin-left: auto;">鼠标悬停查看详情</span>
+            </div>
+            <div class="canvas-wrapper">
+                <canvas id="canvas" width="700" height="800"></canvas>
+                <div id="tooltip" class="tooltip"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let templateData = null;
+        let showLabels = true;
+        let showBBox = true;
+        let scale = 1;
+        let offsetX = 0;
+        let offsetY = 0;
+        let hoveredNode = null;
+
+        // 加载模板数据
+        async function loadTemplate() {
+            try {
+                const response = await fetch('test_output/1_template_gemini25.json');
+                templateData = await response.json();
+                renderAll();
+            } catch (error) {
+                console.error('加载失败:', error);
+                document.getElementById('tree').innerHTML = '<div style="color: red;">加载失败，请检查文件路径</div>';
+            }
+        }
+
+        function renderAll() {
+            renderTheme();
+            renderStats();
+            renderTree();
+            renderCanvas();
+        }
+
+        // 渲染Theme
+        function renderTheme() {
+            const theme = templateData.theme;
+            const colors = theme.colors;
+
+            let html = '<div class="theme-colors">';
+            for (const [name, value] of Object.entries(colors)) {
+                html += `
+                    <div class="color-item">
+                        <div class="color-box" style="background-color: ${value}"></div>
+                        <div class="color-label">${name}</div>
+                        <div class="color-value">${value}</div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            html += `<div style="font-size: 13px; color: #666;">Style: <strong>${theme.style}</strong></div>`;
+
+            document.getElementById('theme').innerHTML = html;
+        }
+
+        // 渲染统计信息
+        function renderStats() {
+            const counts = countElementTypes(templateData.root);
+            const totalElements = countTotalElements(templateData.root);
+
+            let html = `
+                <div class="stats-item"><strong>总元素数:</strong> ${totalElements}</div>
+                <div class="stats-item"><strong>TEXT:</strong> ${counts.TEXT || 0} (图例、标题、描述)</div>
+                <div class="stats-item"><strong>CHART:</strong> ${counts.CHART || 0} (半圆饼图)</div>
+                <div class="stats-item"><strong>IMAGE:</strong> ${counts.IMAGE || 0}</div>
+                <div class="stats-item"><strong>GROUP:</strong> ${counts.GROUP || 0}</div>
+            `;
+
+            document.getElementById('stats').innerHTML = html;
+        }
+
+        function countElementTypes(node) {
+            const counts = {};
+            function traverse(n) {
+                if (n.type) {
+                    counts[n.type] = (counts[n.type] || 0) + 1;
+                }
+                if (n.children) {
+                    n.children.forEach(traverse);
+                }
+            }
+            traverse(node);
+            return counts;
+        }
+
+        function countTotalElements(node) {
+            let count = 1;
+            if (node.children) {
+                node.children.forEach(child => {
+                    count += countTotalElements(child);
+                });
+            }
+            return count;
+        }
+
+        // 渲染树形结构
+        function renderTree() {
+            const html = renderTreeNode(templateData.root, true);
+            document.getElementById('tree').innerHTML = html;
+        }
+
+        function renderTreeNode(node, isRoot = false) {
+            const type = node.type;
+            const id = node.id;
+
+            let attrs = '';
+            if (type === 'GROUP') {
+                attrs = `layout=${node.layout}`;
+                if (node.direction) attrs += ` dir=${node.direction}`;
+                if (node.alignment) attrs += ` align=${node.alignment}`;
+            } else if (type === 'TEXT') {
+                attrs = `role=${node.role} align=${node.alignment}`;
+            } else if (type === 'IMAGE') {
+                attrs = `src=${node.src}`;
+            } else if (type === 'CHART') {
+                attrs = `${node.width}x${node.height}`;
+            }
+
+            let contentPreview = '';
+            if (node.content) {
+                const preview = node.content.substring(0, 40) + (node.content.length > 40 ? '...' : '');
+                contentPreview = `<span class="node-content">"${preview}"</span>`;
+            }
+
+            let html = `<div class="tree-node ${isRoot ? 'root' : ''}">`;
+            html += `<div class="node-header" data-id="${id}">`;
+            html += `<span class="node-type ${type}">${type}</span>`;
+            html += `<span class="node-id">#${id}</span>`;
+            if (attrs) {
+                html += `<span class="node-attrs">[${attrs}]</span>`;
+            }
+            html += contentPreview;
+            html += `</div>`;
+
+            if (node.children && node.children.length > 0) {
+                node.children.forEach(child => {
+                    html += renderTreeNode(child);
+                });
+            }
+
+            html += '</div>';
+            return html;
+        }
+
+        // 渲染Canvas
+        function renderCanvas() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 自动计算缩放
+            const root = templateData.root;
+            const maxWidth = root.width || 1200;
+            const maxHeight = root.height || 800;
+
+            scale = Math.min(canvas.width / maxWidth, canvas.height / maxHeight) * 0.9;
+            offsetX = (canvas.width - maxWidth * scale) / 2;
+            offsetY = (canvas.height - maxHeight * scale) / 2;
+
+            // 绘制所有节点
+            drawNode(ctx, templateData.root);
+        }
+
+        function drawNode(ctx, node, depth = 0) {
+            if (!node.x && node.x !== 0) return;
+
+            const x = node.x * scale + offsetX;
+            const y = node.y * scale + offsetY;
+            const w = node.width * scale;
+            const h = node.height * scale;
+
+            const isHovered = hoveredNode && hoveredNode.id === node.id;
+
+            // 绘制边界框
+            if (showBBox) {
+                ctx.strokeStyle = getNodeColor(node.type);
+                ctx.lineWidth = isHovered ? 3 : 1.5;
+                ctx.setLineDash(node.type === 'GROUP' ? [5, 5] : []);
+                ctx.strokeRect(x, y, w, h);
+                ctx.setLineDash([]);
+            }
+
+            // 填充颜色
+            if (node.type !== 'GROUP') {
+                ctx.fillStyle = getNodeColor(node.type) + '20';
+                ctx.fillRect(x, y, w, h);
+            }
+
+            // 绘制标签
+            if (showLabels) {
+                ctx.fillStyle = '#333';
+                ctx.font = isHovered ? 'bold 12px Arial' : '11px Arial';
+                const label = `${node.type}: ${node.id}`;
+                ctx.fillText(label, x + 4, y + 16);
+
+                // 显示role
+                if (node.role) {
+                    ctx.fillStyle = '#666';
+                    ctx.font = '9px Arial';
+                    ctx.fillText(`[${node.role}]`, x + 4, y + 28);
+                }
+            }
+
+            // 悬停高亮
+            if (isHovered) {
+                ctx.strokeStyle = '#ff6b6b';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(x - 2, y - 2, w + 4, h + 4);
+            }
+
+            // 递归绘制子节点
+            if (node.children) {
+                node.children.forEach(child => drawNode(ctx, child, depth + 1));
+            }
+        }
+
+        function getNodeColor(type) {
+            const colors = {
+                'TEXT': '#3b82f6',
+                'CHART': '#10b981',
+                'IMAGE': '#8b5cf6',
+                'GROUP': '#f97316'
+            };
+            return colors[type] || '#666';
+        }
+
+        // Canvas交互
+        const canvas = document.getElementById('canvas');
+        const tooltip = document.getElementById('tooltip');
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            const prevHovered = hoveredNode;
+            hoveredNode = findNodeAtPosition(templateData.root, mouseX, mouseY);
+
+            if (hoveredNode !== prevHovered) {
+                renderCanvas();
+                updateTreeHighlight();
+            }
+
+            // 显示tooltip
+            if (hoveredNode) {
+                let tooltipText = `<strong>${hoveredNode.type}</strong>: ${hoveredNode.id}<br>`;
+                if (hoveredNode.role) tooltipText += `Role: ${hoveredNode.role}<br>`;
+                if (hoveredNode.content) tooltipText += `Content: ${hoveredNode.content.substring(0, 60)}...<br>`;
+                tooltipText += `Size: ${hoveredNode.width}x${hoveredNode.height}`;
+
+                tooltip.innerHTML = tooltipText;
+                tooltip.style.left = e.clientX - rect.left + 15 + 'px';
+                tooltip.style.top = e.clientY - rect.top + 15 + 'px';
+                tooltip.classList.add('show');
+            } else {
+                tooltip.classList.remove('show');
+            }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            tooltip.classList.remove('show');
+        });
+
+        function updateTreeHighlight() {
+            document.querySelectorAll('.node-header').forEach(el => {
+                el.classList.remove('highlighted');
+            });
+
+            if (hoveredNode) {
+                const header = document.querySelector(`.node-header[data-id="${hoveredNode.id}"]`);
+                if (header) {
+                    header.classList.add('highlighted');
+                    header.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        }
+
+        function findNodeAtPosition(node, mouseX, mouseY) {
+            if (!node.x && node.x !== 0) return null;
+
+            const x = node.x * scale + offsetX;
+            const y = node.y * scale + offsetY;
+            const w = node.width * scale;
+            const h = node.height * scale;
+
+            let found = null;
+
+            // 先检查子节点（子节点优先级更高）
+            if (node.children) {
+                for (const child of node.children) {
+                    const childFound = findNodeAtPosition(child, mouseX, mouseY);
+                    if (childFound) {
+                        found = childFound;
+                    }
+                }
+            }
+
+            // 如果没找到子节点，检查当前节点
+            if (!found && mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h) {
+                found = node;
+            }
+
+            return found;
+        }
+
+        // 按钮事件
+        document.getElementById('fitBtn').addEventListener('click', () => {
+            renderCanvas();
+        });
+
+        document.getElementById('showLabelsBtn').addEventListener('click', (e) => {
+            showLabels = !showLabels;
+            e.target.classList.toggle('active');
+            renderCanvas();
+        });
+
+        document.getElementById('showBBoxBtn').addEventListener('click', (e) => {
+            showBBox = !showBBox;
+            e.target.classList.toggle('active');
+            renderCanvas();
+        });
+
+        // 树节点点击高亮
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.node-header')) {
+                const id = e.target.closest('.node-header').dataset.id;
+                hoveredNode = findNodeById(templateData.root, id);
+                renderCanvas();
+                updateTreeHighlight();
+            }
+        });
+
+        function findNodeById(node, id) {
+            if (node.id === id) return node;
+            if (node.children) {
+                for (const child of node.children) {
+                    const found = findNodeById(child, id);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        // 启动
+        loadTemplate();
+    </script>
+</body>
+</html>

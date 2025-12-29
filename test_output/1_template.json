@@ -1,0 +1,105 @@
+{
+  "theme": {
+    "colors": {
+      "primary": "#1a73e8",
+      "secondary": "#34a853",
+      "accent": "#ea4335",
+      "background": "#ffffff",
+      "text": "#202124"
+    },
+    "style": "modern minimal corporate"
+  },
+  "root": {
+    "id": "root",
+    "type": "GROUP",
+    "layout": "FLOW",
+    "alignment": "CENTER",
+    "x": 0,
+    "y": 0,
+    "width": 1200,
+    "height": 800,
+    "direction": "COLUMN",
+    "spacing": 40,
+    "padding": 60,
+    "children": [
+      {
+        "id": "group_header",
+        "type": "GROUP",
+        "layout": "FLOW",
+        "alignment": "CENTER",
+        "x": 60,
+        "y": 60,
+        "width": 1080,
+        "height": 120,
+        "direction": "ROW",
+        "spacing": 20,
+        "children": [
+          {
+            "id": "image_logo",
+            "type": "IMAGE",
+            "src": "company_logo.png",
+            "x": 60,
+            "y": 60,
+            "width": 80,
+            "height": 80
+          },
+          {
+            "id": "text_title",
+            "type": "TEXT",
+            "content": "Annual Performance Overview 2024",
+            "role": "TITLE",
+            "alignment": "START",
+            "x": 160,
+            "y": 60,
+            "width": 840,
+            "height": 80,
+            "color": "#202124"
+          }
+        ]
+      },
+      {
+        "id": "text_description",
+        "type": "TEXT",
+        "content": "This report summarizes key performance indicators and growth metrics for the fiscal year, highlighting trends and strategic insights.",
+        "role": "DESCRIPTION",
+        "alignment": "CENTER",
+        "x": 60,
+        "y": 220,
+        "width": 1080,
+        "height": 60,
+        "color": "#202124",
+        "maxLines": 2
+      },
+      {
+        "id": "group_charts",
+        "type": "GROUP",
+        "layout": "FLOW",
+        "alignment": "CENTER",
+        "x": 60,
+        "y": 320,
+        "width": 1080,
+        "height": 360,
+        "direction": "ROW",
+        "spacing": 40,
+        "children": [
+          {
+            "id": "chart_revenue",
+            "type": "CHART",
+            "x": 60,
+            "y": 320,
+            "width": 500,
+            "height": 360
+          },
+          {
+            "id": "chart_growth",
+            "type": "CHART",
+            "x": 600,
+            "y": 320,
+            "width": 500,
+            "height": 360
+          }
+        ]
+      }
+    ]
+  }
+}
