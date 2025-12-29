@@ -94,7 +94,7 @@ def main():
 
         image_name = json_file.stem
         # 假设源图片是jpg/jpeg/png，优先找同名图片后缀
-        images_dir = Path('/Users/lizhen/project/scene_graph_extraction/images')
+        images_dir = Path('test_images')
         for ext in [".jpg", ".jpeg", ".png"]:
             image_path = images_dir / (image_name + ext)
             if image_path.exists():
@@ -114,7 +114,7 @@ def main():
     print(f"  有效数据: {len(viewer_data)}")
     
     # 复制文件到viewer/public
-    viewer_public = '/Users/lizhen/project/scene_graph_extraction/viewer/public'
+    viewer_public = 'viewer/public'
     boxes_dir = os.path.join(viewer_public, 'boxes')
     os.makedirs(boxes_dir, exist_ok=True)
     

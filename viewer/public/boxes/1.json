@@ -1,0 +1,150 @@
+{
+  "image_width": 778,
+  "image_height": 625,
+  "boxes": [
+    {
+      "type": "LEGEND",
+      "bbox": {
+        "x": 0.165,
+        "y": 0.165,
+        "width": 0.671,
+        "height": 0.12
+      },
+      "content": "Entity legend with country names and color-coded squares"
+    },
+    {
+      "type": "CHART",
+      "bbox": {
+        "x": 0.225,
+        "y": 0.339,
+        "width": 0.63,
+        "height": 0.416
+      },
+      "content": "Semi-circular gauge chart showing child survival rates for Germany, Denmark, United Kingdom, Norway, Iceland, and Sweden"
+    },
+    {
+      "type": "ANNOTATION",
+      "bbox": {
+        "x": 0.45,
+        "y": 0.608,
+        "width": 0.141,
+        "height": 0.112
+      },
+      "content": "Red downward curved arrow indicating a trend"
+    },
+    {
+      "type": "CHART",
+      "bbox": {
+        "x": 0.45,
+        "y": 0.704,
+        "width": 0.129,
+        "height": 0.096
+      },
+      "content": "Small bar chart with four colored bars"
+    },
+    {
+      "type": "IMAGE",
+      "bbox": {
+        "x": 0.443,
+        "y": 0.752,
+        "width": 0.103,
+        "height": 0.096
+      },
+      "content": "Illustration of a baby in a blue blanket",
+      "image_type": "illustration"
+    },
+    {
+      "type": "TEXT",
+      "bbox": {
+        "x": 0.076,
+        "y": 0.864,
+        "width": 0.875,
+        "height": 0.056
+      },
+      "content": "Child Survival Rates Vary Across Countries"
+    },
+    {
+      "type": "TEXT",
+      "bbox": {
+        "x": 0.188,
+        "y": 0.928,
+        "width": 0.662,
+        "height": 0.048
+      },
+      "content": "Average number of children surviving past 5 years of age per woman by country."
+    }
+  ],
+  "raw_boxes": [
+    {
+      "type": "LEGEND",
+      "bbox": {
+        "x": 0.165,
+        "y": 0.165,
+        "width": 0.671,
+        "height": 0.12
+      },
+      "content": "Entity legend with country names and color-coded squares"
+    },
+    {
+      "type": "CHART",
+      "bbox": {
+        "x": 0.225,
+        "y": 0.339,
+        "width": 0.63,
+        "height": 0.416
+      },
+      "content": "Semi-circular gauge chart showing child survival rates for Germany, Denmark, United Kingdom, Norway, Iceland, and Sweden"
+    },
+    {
+      "type": "ANNOTATION",
+      "bbox": {
+        "x": 0.45,
+        "y": 0.608,
+        "width": 0.141,
+        "height": 0.112
+      },
+      "content": "Red downward curved arrow indicating a trend"
+    },
+    {
+      "type": "CHART",
+      "bbox": {
+        "x": 0.45,
+        "y": 0.704,
+        "width": 0.129,
+        "height": 0.096
+      },
+      "content": "Small bar chart with four colored bars"
+    },
+    {
+      "type": "IMAGE",
+      "bbox": {
+        "x": 0.443,
+        "y": 0.752,
+        "width": 0.103,
+        "height": 0.096
+      },
+      "content": "Illustration of a baby in a blue blanket",
+      "image_type": "illustration"
+    },
+    {
+      "type": "TEXT",
+      "bbox": {
+        "x": 0.076,
+        "y": 0.864,
+        "width": 0.875,
+        "height": 0.056
+      },
+      "content": "Child Survival Rates Vary Across Countries"
+    },
+    {
+      "type": "TEXT",
+      "bbox": {
+        "x": 0.188,
+        "y": 0.928,
+        "width": 0.662,
+        "height": 0.048
+      },
+      "content": "Average number of children surviving past 5 years of age per woman by country."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Scene Graph Viewer Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; }
+        h1 { color: #333; }
+        .data-section { margin: 20px 0; padding: 15px; background: #f9f9f9; border-radius: 4px; }
+        pre { background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 4px; overflow-x: auto; }
+        .success { color: #10b981; font-weight: bold; }
+        .error { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Scene Graph Viewer 测试</h1>
+        
+        <div class="data-section">
+            <h2>📦 Boxes Data</h2>
+            <div id="boxesStatus">加载中...</div>
+            <pre id="boxesData"></pre>
+        </div>
+
+        <div class="data-section">
+            <h2>🌲 Scene Tree</h2>
+            <div id="treeStatus">加载中...</div>
+            <pre id="treeData"></pre>
+        </div>
+
+        <div class="data-section">
+            <h2>📝 统计信息</h2>
+            <div id="stats"></div>
+        </div>
+    </div>
+
+    <script>
+        async function loadData() {
+            try {
+                // 加载boxes
+                const boxesRes = await fetch('viewer/public/boxes/1.json');
+                const boxes = await boxesRes.json();
+                document.getElementById('boxesStatus').innerHTML = '<span class="success">✓ 加载成功</span>';
+                document.getElementById('boxesData').textContent = JSON.stringify(boxes, null, 2).substring(0, 500) + '...';
+
+                // 加载scene tree
+                const treeRes = await fetch('viewer/public/scene_trees/1.json');
+                const tree = await treeRes.json();
+                document.getElementById('treeStatus').innerHTML = '<span class="success">✓ 加载成功</span>';
+                document.getElementById('treeData').textContent = JSON.stringify(tree, null, 2);
+
+                // 统计
+                const boxCount = boxes.boxes.length;
+                const treeNodeCount = countNodes(tree.scene_tree);
+                const hasImage = boxes.boxes.some(b => b.type === 'IMAGE');
+                const hasLayer = hasLayerType(tree.scene_tree);
+
+                document.getElementById('stats').innerHTML = `
+                    <p><strong>原始Boxes数量：</strong> ${boxCount}</p>
+                    <p><strong>Scene Tree节点数：</strong> ${treeNodeCount}</p>
+                    <p><strong>包含IMAGE元素：</strong> ${hasImage ? '<span class="success">✓ 是</span>' : '<span class="error">✗ 否</span>'}</p>
+                    <p><strong>包含LAYER结构：</strong> ${hasLayer ? '<span class="success">✓ 是</span>' : '<span class="error">✗ 否</span>'}</p>
+                    <p><strong>图片尺寸：</strong> ${boxes.image_width} × ${boxes.image_height}</p>
+                `;
+            } catch (error) {
+                document.getElementById('boxesStatus').innerHTML = '<span class="error">✗ 加载失败: ' + error.message + '</span>';
+                document.getElementById('treeStatus').innerHTML = '<span class="error">✗ 加载失败</span>';
+            }
+        }
+
+        function countNodes(node) {
+            if (!node) return 0;
+            let count = 1;
+            if (node.children) {
+                node.children.forEach(child => count += countNodes(child));
+            }
+            return count;
+        }
+
+        function hasLayerType(node) {
+            if (!node) return false;
+            if (node.type === 'layer') return true;
+            if (node.children) {
+                return node.children.some(child => hasLayerType(child));
+            }
+            return false;
+        }
+
+        loadData();
+    </script>
+</body>
+</html>

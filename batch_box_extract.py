@@ -138,11 +138,12 @@ def extract_bounding_boxes(extractor, image_path, verbose=False):
    
 4. **IMAGE**: Non-text visuals.
    - *Types*: "icon", "photo", "illustration", "logo".
-   - *Exclude*: Image embedded *inside* charts (like attribute icons) -> put these in CHART.
+   - *Exclude*: ONLY when BOTH conditions met: (1) embedded inside charts AND (2) are attribute icons (data markers, tiny flags).
    - *Filter*: Ignore background colors/shapes. Minimum area 4096 px².
    
 5. **ANNOTATION**: Supplemental text/markers.
    - *Include*: Callouts, arrows, connectors, or text overlaying other elements. Minimum area 4096 px².
+   - *Exclude*: Illustrations, icons, photos (these are IMAGE, not ANNOTATION).
 
 **Output JSON Schema**:
 {{
@@ -235,8 +236,8 @@ Analyze the infographic now."""
 
 def main():
     # 配置
-    images_dir = '/Users/lizhen/project/scene_graph_extraction/images'
-    output_dir = '/Users/lizhen/project/scene_graph_extraction/extracted_boxes'
+    images_dir = 'test_images'
+    output_dir = 'extracted_boxes'
     limit = None  # 处理所有图片
     
     # 创建输出目录
@@ -306,7 +307,7 @@ def main():
     print(f"  有效数据: {len(viewer_data)}")
     
     # 复制文件到viewer/public
-    viewer_public = '/Users/lizhen/project/scene_graph_extraction/viewer/public'
+    viewer_public = 'viewer/public'
     boxes_dir = os.path.join(viewer_public, 'boxes')
     os.makedirs(boxes_dir, exist_ok=True)
     
